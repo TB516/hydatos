@@ -19,7 +19,7 @@ Changes are checked with a local build and, when they affect the running system,
 
 The OS runs as a daily desktop on an AMD Ryzen 9000 system with a Radeon RX 7800 XT.
 
-- An earlier installer ISO release installed it. It tracks the published registry image for updates.
+- An installer ISO release installed the current niri, ReGreet, `hydatos-shell`, and `systemd-homed` image on hardware (live autologin, first-boot `systemd-homed` account setup, and ReGreet login to the Hydatos shell with no failed services). It tracks the published registry image for updates.
 - It boots through the enrolled shim chain with Secure Boot enforced and integrity lockdown. TPM 2.0 is present, and the AMD IOMMU runs in translated mode.
 - Updates fetched from the published registry image stage and boot with Secure Boot still enabled.
 - Accelerated graphics work on the amdgpu driver, and audio plays through HDMI and a USB headset.
@@ -36,6 +36,5 @@ The OS runs as a daily desktop on an AMD Ryzen 9000 system with a Radeon RX 7800
 - Apply a firmware capsule update through fwupd. EFI refresh and the fwupd shim path have been checked.
 - Test EAC's host service with an actual protected game once Linux v2 support is available. Hardware and VM checks cannot establish Epic's acceptance. See [Secure Boot](secure-boot.md#eac-requirements-and-review-gates).
 - Test Tailscale enrollment, a full libvirt guest installation, browser credential storage and application data across an OS update.
-- Install the current image on physical hardware: live ISO autologin works, `systemd-homed-firstboot` is visible on VT1 under Plymouth when no account exists yet, and ReGreet login reaches the Hydatos shell with no failed services.
 - Test Flatpak retries after an offline first boot, preinstall changes across an OS update, and Sushi previews on removable drives and network mounts.
 - Measure Chunkah's layer reuse and CI cost across two builds with a small update.
