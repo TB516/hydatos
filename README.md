@@ -12,7 +12,7 @@ For development tools, [mise](https://mise.jdx.dev/getting-started.html) install
 
 The image also includes the development files for its system libraries, such as headers, pkg-config files and GObject introspection data, along with GCC, binutils and pkg-config. Native code can build against those libraries directly, including Rust crates that bind to C libraries. Build tools like Meson, CMake and Ninja come from mise.
 
-The base image boots in a VM and runs as a daily desktop on physical hardware; the current niri and ReGreet desktop stack still needs the same VM and hardware checks. Desktop apps, containers and persistence across reboot have been tested. Installer releases are available and have installed the OS on physical hardware. See the [installer guide](docs/installer.md) for creating a release and preparing a USB drive.
+The image boots in a VM and runs as a daily desktop on physical hardware, including the niri, ReGreet, `hydatos-shell`, and `systemd-homed` stack. Desktop apps, containers, and persistence across reboot have been tested. Installer releases are available and have installed the OS on physical hardware. See the [installer guide](docs/installer.md) for creating a release and preparing a USB drive.
 
 Secure Boot works with Dakota's signing key in VMs and on physical hardware. See the [Secure Boot guide](docs/secure-boot.md) for enrollment.
 
