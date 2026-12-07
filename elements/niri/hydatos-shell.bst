@@ -2,13 +2,13 @@ kind: manual
 description: Hydatos desktop shell
 
 build-depends:
-- core/pnpm.bst
+- niri/pnpm.bst
 - dakota.bst:freedesktop-sdk.bst:public-stacks/buildsystem-rust.bst
 - dakota.bst:freedesktop-sdk.bst:components/pkg-config.bst
 - dakota.bst:gnome-build-meta.bst:sdk/gobject-introspection.bst
 
 depends:
-- core/nodejs.bst
+- niri/nodejs.bst
 - dakota.bst:bluefin/gtk4-layer-shell.bst
 - niri/gtk4-layer-shell-gir.bst
 - dakota.bst:gnome-build-meta.bst:sdk/gtk.bst
