@@ -1,4 +1,5 @@
-# The login screen is ReGreet, inside a niri instance configured only for it.
+# The login screen is `hydatos-shell greeter`, inside a niri instance configured
+# only for it.
 # The installer ISO's live session adds an [initial_session] that logs in
 # automatically.
 [terminal]

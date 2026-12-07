@@ -62,13 +62,6 @@ const PACKAGES: TrackedPackage[] = [
   },
   {
     kind: 'git',
-    name: 'regreet',
-    element: 'niri/regreet.bst',
-    owner: 'rharish101',
-    repo: 'ReGreet',
-  },
-  {
-    kind: 'git',
     name: 'wl-clip-persist',
     element: 'niri/wl-clip-persist.bst',
     owner: 'Linus789',

@@ -1,6 +1,6 @@
 # Hydatos
 
-Immutable bootc desktop OS (`ghcr.io/tb516/hydatos`) built with BuildStream 2 on Bluefin Dakota / GNOME 51 / freedesktop-sdk 26.08, running niri, `hydatos-shell`, ReGreet/greetd, `systemd-homed`, Btrfs + composefs, and Secure Boot.
+Immutable bootc desktop OS (`ghcr.io/tb516/hydatos`) built with BuildStream 2 on Bluefin Dakota / GNOME 51 / freedesktop-sdk 26.08, running niri, `hydatos-shell` (including its greetd login screen), `systemd-homed`, Btrfs + composefs, and Secure Boot.
 
 Read [docs/system.md](docs/system.md) for OS behavior, [docs/building.md](docs/building.md) for BuildStream architecture and workarounds, [docs/secure-boot.md](docs/secure-boot.md) for Secure Boot, and [docs/automation.md](docs/automation.md) for CI and dependency updates.
 
