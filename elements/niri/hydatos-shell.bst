@@ -29,8 +29,8 @@ environment:
 sources:
 - kind: git_repo
   url: github:TB516/hydatos-desktop.git
-  track: v0.1.4
-  ref: 1f6f856cfe19b4edb10b39ad73b2a1055699cce3
+  track: v0.1.5
+  ref: 995ab6defe7aa20fef17978754e03402e811a0d4
 - kind: pnpm
   ref:
   - name: '@babel/code-frame'
@@ -153,6 +153,9 @@ sources:
   - name: '@clack/prompts'
     version: 1.9.0
     integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==
+  - name: '@cloudflare/oxlint-config'
+    version: 0.2.0
+    integrity: sha512-HENc8yIzCuIPvUyQbX47UKv2kgA26iZt1XRsrlQXayJG6cWmBNlnHXfPy7oNCghqWpTBcbFRdGwsHd1Ahe3zhw==
   - name: '@croct/json'
     version: 2.1.0
     integrity: sha512-UrWfjNQVlBxN+OVcFwHmkjARMW55MBN04E9KfGac8ac8z1QnFVuiOOFtMWXCk3UwsyRqhsNaFoYLZC+xxqsVjQ==
@@ -169,11 +172,11 @@ sources:
     version: 4.1.7
     integrity: sha512-EDnlB5zL6EW0ahVAeQAUtpuMHc/0yruMLKBsX3nC4Zn3PuG4McWv2A6Rvdk2OUSFM/OFTCclt3sKWNCvk3pEUw==
   - name: '@effect/tsgo'
-    version: 0.74.1
-    integrity: sha512-SGfx5zK3mMRDxe5Meli8saW07eQPJTwPhUgFsZ+8uNqWLuHoCHK7Xc2Mv0VWc2X0Z/0YDgwdvwx6bgAsxqxPtw==
+    version: 0.74.4
+    integrity: sha512-9z1FnAE+opu3XRHOF0f79/4ajdUTdXGimOfKS18YJnEMfXngykp5tZpBkS3T4JcDIO8Jt0ouoZ4ZFlbuLrlqog==
   - name: '@effect/tsgo-linux-x64'
-    version: 0.74.1
-    integrity: sha512-XeFR22rFGNkHX7IEJOqML99J/MvwLzcxrpPtkU049LjAdeuCzf9ELBm6hxXPoT711YQ3p4rGP1blv0gOUfBCog==
+    version: 0.74.4
+    integrity: sha512-Gpl2Lnx6TSdcZXPkgFLQW7TQd66tzLf8AEBMS/H/uA6YIxSWFRFYpQnDAhhcxaTLkLY478T+ZBC+c5ULhXiHVw==
   - name: '@effect/vitest'
     version: 4.1.7
     integrity: sha512-4Rj7db3Zol7HtCkuQ2KZ26KrbIWIKAS2rpvH5s3drB1sMZh93nSaK6zXZ6EOtMtWl2CM/flz7tJ8ADaMCRHUWw==
@@ -285,6 +288,12 @@ sources:
   - name: '@modelcontextprotocol/sdk'
     version: 1.32.2
     integrity: sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw==
+  - name: '@nkzw/eslint-plugin'
+    version: 3.0.0
+    integrity: sha512-J6Ms/OzUxx7BNBggCKOqFWbESgAJYjvXvekCjjpxVJA2fBv5xOsC5P+2WDYqQUMCvDOU3GxBgG/jrmbqf+/wQA==
+  - name: '@nkzw/oxlint-config'
+    version: 4.1.0
+    integrity: sha512-uFJxSqD8LPGe+uYVh+EC9BwndUGr3h7+aHQhKcdUANNSV4c1vvRoOqqHUTlML5RnHtvABtapW1ZyY4gkz6sKOA==
   - name: '@nodable/base-output-builder'
     version: 2.0.1
     integrity: sha512-dZ5tRk1YEjKjwEJh/xcPlKWfuuuILj7Nqltlswm4GImQ4pFX94wF83UJ+0Q1YLCTlw8czA7yTGOTbX3++mfbTw==
@@ -309,6 +318,9 @@ sources:
   - name: '@oxfmt/binding-linux-x64-gnu'
     version: 0.81.0
     integrity: sha512-BhYZ9V/2G/yce6mY2cvraetgy37sdwwXFoUhwdb2rruz9wnQY1qD42CIbgV5Yu43oNz1OhJ6EVK0Iw0dLyoUMQ==
+  - name: '@oxlint-tsgolint/linux-x64'
+    version: 7.0.2009
+    integrity: sha512-VHD84yifxfJuaDq51SHWxqBfZ7h2JJ1HCvk8nKTOBtWmkFeBBLgh29gHdHrZVitR39FO07mdSatne6VUyCATfQ==
   - name: '@oxlint/binding-linux-x64-gnu'
     version: 1.96.0
     integrity: sha512-AURdLIDjJvUK1XjWtnQI6TJs8F3SAQOFsDeL3QQChNwKAWbCZmT4jjflXMb6hjTY6NS1mnP1Z2sWz/yLI1BvTg==
@@ -390,9 +402,6 @@ sources:
   - name: '@types/ws'
     version: 8.18.2
     integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==
-  - name: '@typescript/typescript-linux-x64'
-    version: 7.0.2
-    integrity: sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==
   - name: '@typescript/typescript6'
     version: 6.0.2
     integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==
@@ -585,6 +594,9 @@ sources:
   - name: escape-html
     version: 1.0.3
     integrity: sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==
+  - name: eslint-plugin-no-only-tests
+    version: 3.4.0
+    integrity: sha512-4S3/9Nb7A2tiMcpzEQE9bQSlpeOz6WJkgryBuou/SA8W2x2c8Zf4j0NvTKBjv6qNhF9T79tmkecm/0CHqV0UGg==
   - name: estree-walker
     version: 3.0.3
     integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==
@@ -870,6 +882,9 @@ sources:
   - name: oxlint
     version: 1.96.0
     integrity: sha512-jyiSvUjzM6GPHNbNQSk9ov63KDusn7FJaIX4LqxJYN/VnRrEgwMplyZaoAfmVclfzxCmVhaIXLixnRJ2IAa0Hw==
+  - name: oxlint-tsgolint
+    version: 7.0.2009
+    integrity: sha512-KlIxq6cR8+O71Q9iUyFbkFat98FPfKwXMUIYXl91sdD2Cb4vBCDzviB9Yafk9OyUmYMGpqiDegn+aaGwHYCiog==
   - name: parseurl
     version: 1.3.3
     integrity: sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ==
@@ -1074,9 +1089,6 @@ sources:
   - name: typescript
     version: 6.0.3
     integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==
-  - name: typescript
-    version: 7.0.2
-    integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==
   - name: undici
     version: 8.14.0
     integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==
