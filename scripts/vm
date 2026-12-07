@@ -11,6 +11,13 @@ for file in os.raw OVMF_CODE.fd OVMF_VARS.fd; do
     fi
 done
 
+# virgl 3D lets niri and the greeter render; the guest has no software EGL
+# fallback. Headless runs keep the GL device with an offscreen EGL display.
+case "${VM_DISPLAY:-gtk}" in
+    none) display=egl-headless ;;
+    *) display="${VM_DISPLAY:-gtk},gl=on" ;;
+esac
+
 # The disk contains its own kernel and bootloader. No direct kernel boot or
 # host disks are used. SSH forwarding is accessible only from this host.
 # QEMU's bundled Secure Boot firmware needs SMM and protected pflash.
@@ -20,7 +27,7 @@ exec qemu-system-x86_64 \
     -drive if=pflash,format=raw,readonly=on,file=build/vm/OVMF_CODE.fd \
     -drive if=pflash,format=raw,file=build/vm/OVMF_VARS.fd \
     -drive file=build/vm/os.raw,format=raw,if=virtio \
-    -device virtio-vga -display "${VM_DISPLAY:-gtk}" \
+    -device virtio-vga-gl -display "$display" \
     -device qemu-xhci -device usb-tablet -device usb-kbd \
     -audiodev none,id=audio0 -device ich9-intel-hda -device hda-duplex,audiodev=audio0 \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22 \
