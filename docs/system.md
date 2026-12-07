@@ -34,6 +34,8 @@ The image supplies Bash activation through `/etc/profile.d/mise.sh` and adds mis
 
 ## Services
 
+The system and user D-Bus buses run on `dbus-broker`. `/usr/lib/systemd/{system,user}/dbus.service` are links to `dbus-broker.service`, so fresh installs and bootc upgrades switch with no `/etc` change. The reference `dbus` package stays installed for `libdbus`, `dbus-send`, `dbus-run-session` and private test buses.
+
 `update-ca-trust.service` rebuilds the extracted CA bundles early in every boot. bootc keeps locally changed `/etc` files across upgrades, and adding a local CA with `update-ca-trust` changes those bundles, so without this refresh such systems would keep their old bundles and miss certificate changes from image updates. Local sources in `/etc/pki/ca-trust/source` are preserved.
 
 Tailscale starts without enrollment. Run `sudo tailscale up` after installing. Its machine state belongs in writable `/var`, never in the image definition.
