@@ -14,6 +14,7 @@ Changes are checked with a local build and, when they affect the running system,
 - The compromised eMudhra test hosts fail TLS verification through OpenSSL, GnuTLS and Python, while normal HTTPS works.
 - PipeWire and WirePlumber expose the virtual audio device.
 - A regular user builds C against GTK 4 and zlib with the image's GCC and pkg-config, and a mise-installed Rust builds and links a `glib-sys` crate against the system GLib. Flatpak Builder and its host tools are present.
+- `dbus-broker` runs both the system and user D-Bus message buses cleanly (no system `dbus-daemon`).
 
 ## Verified on hardware
 

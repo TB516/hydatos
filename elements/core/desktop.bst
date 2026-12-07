@@ -63,6 +63,9 @@ depends:
 - dakota.bst:bluefin/tailscale.bst
 - dakota.bst:bluefin/virtualization.bst
 - dakota.bst:freedesktop-sdk.bst:components/curl.bst
+# dbus-broker runs the system and user buses; dbus stays for libdbus,
+# dbus-run-session and private test buses.
+- dakota.bst:freedesktop-sdk.bst:components/dbus-broker.bst
 
 public:
   bst:
@@ -106,3 +109,10 @@ public:
         /usr/share/glib-2.0/schemas/org.gtk.exampleapp.gschema.xml
     # oo7-daemon installs a GNOME session wants link; niri starts it via niri.service.wants.
     - rm -rf /usr/lib/systemd/user/gnome-session.target.wants
+    # dbus ships dbus-daemon as dbus.service, which dbus-broker.service only
+    # aliases when enabled in /etc. Make the alias part of /usr instead, so fresh
+    # installs and bootc upgrades both start dbus-broker with no /etc change.
+    - |
+      for scope in system user; do
+        ln -sf dbus-broker.service "/usr/lib/systemd/$scope/dbus.service"
+      done
