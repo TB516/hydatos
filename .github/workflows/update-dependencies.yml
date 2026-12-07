@@ -1,0 +1,103 @@
+name: Update Dependencies
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-dependencies
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create bot token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+        env:
+          RENOVATE_ONBOARDING: 'false'
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+        with:
+          token: ${{ steps.bot.outputs.token }}
+          renovate-version: 45.16.2
+
+      - name: Report kernel changes
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        timeout-minutes: 10
+        env:
+          BOT_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]
+        with:
+          github-token: ${{ steps.bot.outputs.token }}
+          script: |
+            const { default: report } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/kernel-report.ts`);
+            await report({ github, context, core });
+
+      - name: Report installer changes
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        timeout-minutes: 10
+        env:
+          BOT_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]
+        with:
+          github-token: ${{ steps.bot.outputs.token }}
+          script: |
+            const { default: report } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/installer-report.ts`);
+            await report({ github, context, core });
+
+  buildstream-sources:
+    needs: renovate
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create bot token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - uses: ./.github/actions/setup-bst
+
+      - name: Report Dakota changes
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          BOT_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]
+        with:
+          github-token: ${{ steps.bot.outputs.token }}
+          script: |
+            const { default: report } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/dakota-report.ts`);
+            await report({ github, context, core });
+
+      - name: Track local BuildStream sources
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          BOT_TOKEN: ${{ steps.bot.outputs.token }}
+          BOT_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]
+        with:
+          github-token: ${{ steps.bot.outputs.token }}
+          script: |
+            const { default: updateSources } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/update-sources.ts`);
+            await updateSources({ github, context, core });

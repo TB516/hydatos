@@ -2,9 +2,9 @@
 lockfile = true
 
 [tasks.validate]
-description = "Resolve the image graph and check the BuildStream runner's shell syntax"
+description = "Resolve the image graph and check shell script syntax"
 run = [
-  "bash -n scripts/bst scripts/vm",
+  "bash -n scripts/bst scripts/vm installer/os/configure-live.d.sh",
   "./scripts/bst show --deps all --format '%{name}' oci/image.bst > /dev/null",
 ]
 
