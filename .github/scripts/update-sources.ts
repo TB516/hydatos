@@ -1,7 +1,10 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { promisify } from 'node:util';
 import type { getOctokit, context as actionContext } from '@actions/github';
 import type * as actionsCore from '@actions/core';
+
+const execFileAsync = promisify(execFile);
 
 type ScriptInputs = {
   github: ReturnType<typeof getOctokit>;
@@ -114,6 +117,19 @@ function trimNotes(body: string, maxLines = 40): string {
   const lines = body.trim().split('\n');
   if (lines.length <= maxLines) return lines.join('\n');
   return [...lines.slice(0, maxLines), '', '*(truncated — see full release notes)*'].join('\n');
+}
+
+async function runAsync(
+  command: string,
+  args: string[],
+  extraEnv: Record<string, string> = {},
+): Promise<string> {
+  const { stdout } = await execFileAsync(command, args, {
+    encoding: 'utf8',
+    env: { ...process.env, ...extraEnv },
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return stdout;
 }
 
 function run(command: string, args: string[], extraEnv: Record<string, string> = {}): string {
@@ -425,7 +441,7 @@ export default async function updateSources({ github, context, core }: ScriptInp
       }
       writeFileSync(filePath, updated);
 
-      run('./scripts/bst', ['source', 'track', pkg.element]);
+      await runAsync('./scripts/bst', ['source', 'track', pkg.element]);
 
       const diff = git(['status', '--porcelain', filePath]).trim();
       if (!diff) {

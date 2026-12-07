@@ -1,9 +1,12 @@
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import type { getOctokit, context as actionContext } from '@actions/github';
 import type * as actionsCore from '@actions/core';
+
+const execFileAsync = promisify(execFile);
 
 type ScriptInputs = {
   github: ReturnType<typeof getOctokit>;
@@ -110,31 +113,30 @@ function sanitizedBstEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-function loadGraphAtCommit(sha: string): Map<string, string> {
-  execFileSync('git', ['fetch', '--no-tags', '--depth=1', 'origin', sha], {
-    stdio: ['ignore', 'pipe', 'pipe'],
+async function loadGraphAtCommit(sha: string): Promise<Map<string, string>> {
+  await execFileAsync('git', ['fetch', '--no-tags', '--depth=1', 'origin', sha], {
+    maxBuffer: 4 * 1024 * 1024,
   });
 
   const dir = mkdtempSync(join(tmpdir(), 'hydatos-graph-'));
   try {
-    execFileSync('git', ['worktree', 'add', '--detach', dir, sha], {
-      stdio: ['ignore', 'pipe', 'pipe'],
+    await execFileAsync('git', ['worktree', 'add', '--detach', dir, sha], {
+      maxBuffer: 4 * 1024 * 1024,
     });
-    const output = execFileSync(
+    const { stdout } = await execFileAsync(
       join(dir, 'scripts/bst'),
       ['show', '--deps', 'all', '--format', '%{name}\t%{full-key}', 'oci/image.bst'],
       {
         encoding: 'utf8',
         env: sanitizedBstEnv(),
         maxBuffer: 32 * 1024 * 1024,
-        stdio: ['ignore', 'pipe', 'pipe'],
       },
     );
-    return parseGraphOutput(output);
+    return parseGraphOutput(stdout);
   } finally {
     try {
-      execFileSync('git', ['worktree', 'remove', '--force', dir], {
-        stdio: ['ignore', 'pipe', 'pipe'],
+      await execFileAsync('git', ['worktree', 'remove', '--force', dir], {
+        maxBuffer: 4 * 1024 * 1024,
       });
     } catch {
       rmSync(dir, { recursive: true, force: true });
@@ -466,8 +468,8 @@ export default async function report({ github, context, core }: ScriptInputs) {
         continue;
       }
 
-      const baseGraph = loadGraphAtCommit(pull.base.sha);
-      const headGraph = loadGraphAtCommit(headSha);
+      const baseGraph = await loadGraphAtCommit(pull.base.sha);
+      const headGraph = await loadGraphAtCommit(headSha);
       const summary = await summarizeDakotaChange({
         github,
         oldSha,
