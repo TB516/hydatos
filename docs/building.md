@@ -91,7 +91,7 @@ BuildStream extracts Docker Compose from the official `docker.io/docker/compose-
 
 `niri/gtk4-layer-shell-gir.bst` builds only the `Gtk4LayerShell-1.0` and `Gtk4SessionLock-1.0` GIR files and typelibs alongside Dakota's unpatched `gtk4-layer-shell` library, so Ghostty stays cache-compatible with Bluefin's artifact cache. The shell's runtime, GTKX, generates its bindings from `/usr/share/gir-1.0/Gtk4LayerShell-1.0.gir`. Remove this element when upstream enables introspection.
 
-The niri session's elements live under `elements/niri/` (including the private Node.js runtime and build-time pnpm). They are tracked daily by the `buildstream-sources` job in `update-dependencies.yml`. To refresh them manually after changing a `track` value, run `./scripts/bst source track <element>`; the crate and package lists of niri, `hydatos-shell`, greetd, ReGreet and `wl-clip-persist` come from their lockfiles.
+The niri session's elements live under `elements/niri/` (including the private Node.js runtime and build-time pnpm). They are tracked daily by the `buildstream-sources` job in `update-dependencies.yml`. To refresh them manually after changing a `track` value, run `./scripts/bst source track <element>`; the crate and package lists of niri, `hydatos-shell`, greetd and `wl-clip-persist` come from their lockfiles.
 
 ## Boot and installation
 
