@@ -15,6 +15,9 @@ enable update-ca-trust.service
 enable flatpak-preinstall.service
 # greetd is the login screen and takes the display-manager.service name.
 enable greetd.service
+# niri reaches systemd-logind through libseat, so seatd is unused (and fails
+# without a seat group).
+disable seatd.service
 # Socket activation starts libvirt when a VM client needs it.
 enable virtqemud.socket
 enable virtnetworkd.socket

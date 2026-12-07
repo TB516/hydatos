@@ -6,7 +6,7 @@ The installed test disk lives at `build/vm/os.raw`. Open it with:
 mise run vm
 ```
 
-This needs an existing QEMU installation with KVM access and its GTK display backend. `VM_DISPLAY=none mise run vm` runs without a window. The runner uses four virtual CPUs, 8 GiB RAM, a virtio display and user-mode networking. It boots the disk's own kernel through UEFI and systemd-boot. Q35's System Management Mode and protected flash support the bundled Secure Boot firmware; enforcement still depends on enrolled keys and the firmware's Secure Boot setting.
+This needs an existing QEMU installation with KVM access, its GTK display backend and virglrenderer, plus working host OpenGL. `VM_DISPLAY=none mise run vm` runs without a window using QEMU's `egl-headless` display. The runner uses four virtual CPUs, 8 GiB RAM, a virgl-accelerated virtio display (`virtio-vga-gl`), which niri and the greeter need to render, and user-mode networking. It boots the disk's own kernel through UEFI and systemd-boot. Q35's System Management Mode and protected flash support the bundled Secure Boot firmware; enforcement still depends on enrolled keys and the firmware's Secure Boot setting.
 
 A direct install has no account initially; on first boot, `systemd-homed-firstboot` prompts on the console to create the first `systemd-homed` user (with `wheel`, `libvirt` and `dialout`). You can also press Enter at that prompt to skip it (or pass `systemd.firstboot=no`) and create an account from the root debug shell described below with `homectl create tester --member-of=wheel,libvirt,dialout`. Shut down from the desktop before starting another QEMU process against the same disk.
 
