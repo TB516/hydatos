@@ -3,8 +3,8 @@ description: Node.js runtime for Hydatos desktop components, kept off PATH
 
 sources:
 - kind: tar
-  url: nodejs:v26.13.1/node-v26.13.1-linux-x64.tar.xz
-  ref: 5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
+  url: nodejs:v26.14.0/node-v26.14.0-linux-x64.tar.xz
+  ref: 9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
 
 build-depends:
 - dakota.bst:freedesktop-sdk.bst:public-stacks/runtime-gnu.bst
