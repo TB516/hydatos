@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - .github/actions/setup-bst/**
+      - .github/scripts/set-image-version.ts
       - .github/workflows/build.yml
       - buildstream.conf
       - project.conf
@@ -13,6 +15,7 @@ on:
       - patches/**
       - plugins/**
       - scripts/bst
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,6 +26,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -33,52 +37,22 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read image repository
-        run: |
-          image_repository="$(sed -n 's/^  image-repository: //p' include/image.yml)"
-          echo "IMAGE_NAME=${image_repository#ghcr.io/}" >> "$GITHUB_ENV"
-
       - name: Set image version
         id: image
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           REGISTRY_CREDENTIALS: "${{ github.actor }}:${{ github.token }}"
-        run: |
-          build_epoch="$(date --utc +%s)"
-          build_date="$(date --utc --date="@$build_epoch" +%Y%m%d)"
-          if tags_json="$(skopeo list-tags --creds "$REGISTRY_CREDENTIALS" \
-            "docker://ghcr.io/$IMAGE_NAME" 2>tags.err)"; then
-            build_number="$(
-              printf '%s\n' "$tags_json" | \
-                jq --arg prefix "$build_date." \
-                  '[.Tags[] | select(startswith($prefix)) | ltrimstr($prefix) | tonumber] | (max // 0) + 1'
-            )"
-          elif grep -qi 'name unknown' tags.err; then
-            build_number=1
-          else
-            cat tags.err >&2
-            exit 1
-          fi
-          rm -f tags.err
-          image_version="$build_date.$build_number"
-
-          sed -i "s/^  image-version:.*$/  image-version: '$image_version'/" include/image.yml
-          grep -Fxq "  image-version: '$image_version'" include/image.yml
-          echo "BUILD_EPOCH=$build_epoch" >> "$GITHUB_ENV"
-          echo "IMAGE_VERSION=$image_version" >> "$GITHUB_ENV"
-          echo "version=$image_version" >> "$GITHUB_OUTPUT"
-          echo "Building $image_version"
+        with:
+          script: |
+            const { default: setImageVersion } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/set-image-version.ts`);
+            await setImageVersion({ core });
 
       - name: Free runner disk space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6 # master
         with:
           extra-squeeze: true
 
-      - name: Prepare BuildStream
-        run: |
-          sudo modprobe fuse
-          # Ubuntu restricts unprivileged namespaces used by BuildStream/bwrap.
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          podman pull "$(cat include/builder-image.txt)"
+      - uses: ./.github/actions/setup-bst
 
       - name: Build image
         run: ./scripts/bst --builders 1 --max-jobs 4 --cache-buildtrees never build oci/image.bst

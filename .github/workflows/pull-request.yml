@@ -1,0 +1,60 @@
+name: Pull Request Checks
+
+on:
+  pull_request:
+    paths:
+      - .github/actions/setup-bst/**
+      - .github/scripts/**
+      - .github/workflows/pull-request.yml
+      - buildstream.conf
+      - project.conf
+      - elements/**
+      - files/**
+      - include/**
+      - patches/**
+      - plugins/**
+      - renovate.json
+      - scripts/**
+      - installer/os/configure-live.d.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check shell scripts and Renovate config
+        run: |
+          bash -n scripts/bst scripts/vm installer/os/configure-live.d.sh
+          jq empty renovate.json
+
+      - name: Check GitHub TypeScript scripts
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const { readdirSync } = await import('node:fs');
+            for (const file of readdirSync('.github/scripts').filter(name => name.endsWith('.ts')).sort()) {
+              await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/${file}`);
+            }
+
+      - uses: ./.github/actions/setup-bst
+
+      - name: Validate BuildStream graph
+        run: ./scripts/bst show --deps all --format '%{name}' oci/image.bst > /dev/null
+
+      - name: Check gtk4-layer-shell version sync
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const { checkGtk4LayerShellSync } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/dakota-report.ts`);
+            await checkGtk4LayerShellSync({ github, core });

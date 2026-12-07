@@ -1,0 +1,13 @@
+name: Prepare BuildStream
+description: Enable FUSE/user namespaces and pull the pinned BuildStream builder container.
+
+runs:
+  using: composite
+  steps:
+    - name: Enable FUSE and pull builder image
+      shell: bash
+      run: |
+        sudo modprobe fuse
+        # Ubuntu restricts unprivileged namespaces used by BuildStream/bwrap.
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        podman pull "$(cat include/builder-image.txt)"

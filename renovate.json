@@ -11,6 +11,7 @@
   ],
   "automerge": false,
   "reviewers": ["TB516"],
+  "gitIgnoredAuthors": ["354383516+tbot516[bot]@users.noreply.github.com"],
   "prHourlyLimit": 10,
   "customDatasources": {
     "dakota-build": {
@@ -88,6 +89,14 @@
     {
       "matchDatasources": ["custom.dakota-build"],
       "matchUpdateTypes": ["digest"],
+      "addLabels": ["dakota"],
+      "changelogUrl": "{{sourceUrl}}/compare/{{currentDigest}}..{{newDigest}}"
+    },
+    {
+      "matchDatasources": ["git-refs"],
+      "matchPackageNames": ["https://github.com/projectbluefin/dakota-iso"],
+      "addLabels": ["installer"],
+      "sourceUrl": "https://github.com/projectbluefin/dakota-iso",
       "changelogUrl": "{{sourceUrl}}/compare/{{currentDigest}}..{{newDigest}}"
     },
     {
@@ -101,12 +110,15 @@
       "enabled": false
     },
     {
-      "description": "Automerge workflow updates that don't run validation or trigger an OS build.",
+      "description": "Group and automerge weekly workflow updates that don't touch build.yml or pull-request.yml.",
       "matchManagers": ["github-actions"],
       "matchFileNames": [
         "!.github/workflows/build.yml",
-        "!.github/workflows/validate.yml"
+        "!.github/workflows/pull-request.yml"
       ],
+      "groupName": "workflow automation",
+      "schedule": ["on monday"],
+      "minimumReleaseAge": "1 day",
       "automerge": true,
       "platformAutomerge": false,
       "ignoreTests": true
