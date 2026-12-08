@@ -1,0 +1,3 @@
+# Hide the blinking text cursor on the console so the handoff from boot to the
+# login screen stays black.
+kargs = ["vt.global_cursor_default=0"]

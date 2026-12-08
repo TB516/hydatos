@@ -37,14 +37,29 @@ gestures {
 }
 
 // Small gaps so tiled windows nearly fill the screen, and a thinner focus
-// ring in Adwaita's accent blue. The ring is drawn inside the gaps.
+// ring in Adwaita's accent blue. The ring is drawn inside the gaps. The
+// transparent workspace background lets the shell's backdrop wallpaper show
+// through on the desktop as well as in the overview.
 layout {
     gaps 6
+    background-color "transparent"
     focus-ring {
         width 2
         active-color "#3584e4"
         inactive-color "#505050"
     }
+}
+
+// The overview shows the shell's wallpaper behind the workspaces; before the
+// shell maps it, the black backdrop matches the silent VT1 and greeter fade
+// with no brightness step.
+overview {
+    backdrop-color "#000000"
+}
+
+layer-rule {
+    match namespace="^hydatos-wallpaper$"
+    place-within-backdrop true
 }
 
 // Round window corners like Adwaita's 15px, so the focus ring follows them.
