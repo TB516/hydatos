@@ -6,5 +6,6 @@
 vt = 1
 
 [default_session]
-command = "niri -c /etc/greetd/niri.kdl"
+# Send the greeter's niri and shell output to the journal instead of VT1.
+command = "systemd-cat --identifier=greetd-niri --stderr-priority=warning niri -c /etc/greetd/niri.kdl"
 user = "greeter"

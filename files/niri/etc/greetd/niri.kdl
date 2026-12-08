@@ -6,6 +6,12 @@
 // timeout.
 spawn-sh-at-startup "GTK_USE_PORTAL=0 GDK_DEBUG=no-portals hydatos-shell greeter; niri msg action quit --skip-confirmation"
 
+// Black like the silent VT1 before it, so the greeter fades in without a
+// brightness step.
+layout {
+    background-color "#000000"
+}
+
 hotkey-overlay {
     skip-at-startup
 }
