@@ -55,6 +55,8 @@ depends:
 - dakota.bst:bluefin/network.bst
 - dakota.bst:bluefin/composefs-loop-udisks-ignore.bst
 - dakota.bst:bluefin/wireplumber-pcsp.bst
+# Re-encrypt the oo7 login keyring when `passwd` changes a password.
+- dakota.bst:bluefin/oo7-passwd-pam.bst
 
 # Terminal and services.
 - core/ghostty.bst
