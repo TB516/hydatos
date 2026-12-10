@@ -32,7 +32,7 @@ jobs:
         with:
           repository: projectbluefin/dakota-iso
           # renovate: datasource=git-refs depName=projectbluefin/dakota-iso currentValue=main
-          ref: 05f10c3b8c30c8e012aa5c0573e50a9f0a1ef9ef
+          ref: 9d3a9c853b25e4ffe3004c828bc24d268f316442
           path: build/installer
           persist-credentials: false
 
