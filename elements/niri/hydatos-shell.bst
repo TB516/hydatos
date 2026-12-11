@@ -29,8 +29,8 @@ environment:
 sources:
 - kind: git_repo
   url: github:TB516/hydatos-desktop.git
-  track: v0.1.10
-  ref: d5da347dc1b684b6610d02fb2da609dd39ddcb70
+  track: v0.1.11
+  ref: a2373e8d34710045134c1d53bcfc5d3883729e86
 - kind: pnpm
   ref:
   - name: '@babel/code-frame'
