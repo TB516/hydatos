@@ -3,9 +3,9 @@ description: pnpm package manager for offline BuildStream builds
 
 sources:
 - kind: tar
-  url: github:pnpm/pnpm/releases/download/v12.28.0/pnpm-linux-x64.tar.gz
+  url: github:pnpm/pnpm/releases/download/v12.29.0/pnpm-linux-x64.tar.gz
   base-dir: ''
-  ref: 1ff4db79e0b3d029189e7c1ae8e23e7de1ea0136f180e7e87fcbb283af1e0ee4
+  ref: a53b536f534d100d1b1d7e7409495910bd52b2014a73156ae1dd463db8b61eaf
 
 build-depends:
 - dakota.bst:freedesktop-sdk.bst:public-stacks/runtime-gnu.bst
