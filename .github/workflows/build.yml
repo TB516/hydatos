@@ -13,7 +13,6 @@ on:
       - files/**
       - include/**
       - patches/**
-      - plugins/**
       - scripts/bst
   workflow_dispatch:
 

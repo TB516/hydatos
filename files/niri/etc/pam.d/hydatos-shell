@@ -1,4 +1,0 @@
-#%PAM-1.0
-# Password verification for the Hydatos shell lock screen.
-auth        include       password-auth
-account     include       password-auth

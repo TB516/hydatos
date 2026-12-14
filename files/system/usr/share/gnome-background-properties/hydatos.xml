@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Hydatos Contours</name>
+    <filename>/usr/share/backgrounds/hydatos/contours.png</filename>
+    <filename-dark>/usr/share/backgrounds/hydatos/contours.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#111622</pcolor>
+    <scolor>#0e141f</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Hydatos Current</name>
+    <filename>/usr/share/backgrounds/hydatos/current.png</filename>
+    <filename-dark>/usr/share/backgrounds/hydatos/current.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#101520</pcolor>
+    <scolor>#101a28</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Hydatos Flow</name>
+    <filename>/usr/share/backgrounds/hydatos/flow.png</filename>
+    <filename-dark>/usr/share/backgrounds/hydatos/flow.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#111622</pcolor>
+    <scolor>#111b2b</scolor>
+  </wallpaper>
+</wallpapers>

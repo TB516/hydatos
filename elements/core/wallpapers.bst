@@ -1,9 +1,9 @@
 kind: manual
 description: Hydatos wallpapers rendered from SVG to 4K PNG
 
-# The SVG sources stay small in git; the shell decodes the PNGs much faster at
-# login. Dakota's librsvg is already in the image graph, so this reuses its
-# cached artifact.
+# The SVG sources stay small in git; the desktop loads PNGs much faster.
+# Dakota's librsvg is already in the image graph, so this reuses its cached
+# artifact.
 
 build-depends:
 - dakota.bst:freedesktop-sdk.bst:public-stacks/buildsystem-make.bst

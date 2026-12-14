@@ -12,7 +12,6 @@ on:
       - files/**
       - include/**
       - patches/**
-      - plugins/**
       - renovate.json
       - scripts/**
       - installer/os/configure-live.d.sh
@@ -51,10 +50,3 @@ jobs:
 
       - name: Validate BuildStream graph
         run: ./scripts/bst show --deps all --format '%{name}' oci/image.bst > /dev/null
-
-      - name: Check gtk4-layer-shell version sync
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        with:
-          script: |
-            const { checkGtk4LayerShellSync } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/dakota-report.ts`);
-            await checkGtk4LayerShellSync({ github, core });

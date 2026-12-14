@@ -31,15 +31,6 @@ jq --arg name "$NAME" --arg image "$image" \
     "$config/images.json" > "$config/images.json.new"
 mv "$config/images.json.new" "$config/images.json"
 
-# Dakota's setup configures GDM autologin, which this image lacks. Log the
-# live user in through greetd instead; greetd does this once per boot.
-cat >> /etc/greetd/config.toml <<'EOF'
-
-[initial_session]
-command = "niri-session"
-user = "liveuser"
-EOF
-
 # Never block the live session on the first-boot account prompt.
 mkdir -p /etc/systemd/system
 ln -sf /dev/null /etc/systemd/system/systemd-homed-firstboot.service

@@ -11,7 +11,7 @@ for file in os.raw OVMF_CODE.fd OVMF_VARS.fd; do
     fi
 done
 
-# virgl 3D lets niri and the greeter render; the guest has no software EGL
+# virgl 3D lets GNOME and GDM render; the guest has no software EGL
 # fallback. Headless runs keep the GL device with an offscreen EGL display.
 case "${VM_DISPLAY:-gtk}" in
     none) display=egl-headless ;;
