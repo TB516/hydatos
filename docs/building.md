@@ -71,9 +71,9 @@ mise run publish ghcr.io/YOUR_ACCOUNT/YOUR_IMAGE:latest
 
 The graph therefore includes Dakota's GNOME-level choices: its bootc, Mesa and ffmpeg builds, initramfs modules and dnsmasq fix. Review those when updating the Dakota pin. Normal builds use the committed refs, not the tips of the tracking branches. Use upstream kernel, graphics, firmware and memory defaults, and add overrides only for a demonstrated requirement.
 
-Local stacks own the desktop session, native application selection, boot configuration and image assembly. Files, Disks and Ghostty are native applications in the OS. `core/disks.bst` filters Dakota's Disks artifact to omit GNOME Settings Daemon and its notification helper; review its runtime dependency list when updating Dakota. Sushi is installed as a Flatpak for file previews; PDF thumbnails are not included.
+Local stacks own the desktop session, native application selection, boot configuration and image assembly. Files, Disks and Ghostty are native applications in the OS. Sushi is installed as a Flatpak for file previews; PDF thumbnails are not included.
 
-`core/desktop.bst` builds on `freedesktop-sdk`'s base platform plus the specific GNOME libraries and fonts the desktop needs, rather than the full GNOME SDK platform, and strips the GTK, libadwaita and librest demo apps that come from keeping the `devel` domain for host builds.
+`core/desktop.bst` builds on GNOME's SDK platform (`sdk-platform.bst`), the same library set GNOME apps are built against, and strips the GTK, libadwaita and librest demo apps that come from keeping the `devel` domain for host builds.
 
 Dakota supplies Ghostty, xdg-terminal-exec, Tailscale, virtualization, the kernel and modules, and three small network/audio/disk integration fixes. Its gaming kernel, swap changes and Homebrew stack are not selected.
 
@@ -88,10 +88,6 @@ The import verifies kernel and EFI signatures against the certificate from that 
 BuildStream extracts Docker Compose from the official `docker.io/docker/compose-bin` image, pinned to its Linux amd64 manifest digest. It is installed as `/usr/libexec/docker/cli-plugins/docker-compose`, one of the paths `podman compose` checks for a provider, so it is not on PATH. The mise binary lives in each user's home directory and is not part of the image or Renovate's dependencies.
 
 `patches/dakota/initramfs-firmware.patch` adds a patch to Dakota's GNOME patch queue that puts firmware requested by built-in kernel drivers into the initramfs. Those drivers load before the root filesystem is mounted, but GNOME's initramfs generator only looked for `.xz` firmware while freedesktop-sdk ships `.zst` or uncompressed files. It also adds `wireless-regdb-bin` to the initramfs. Built-in cfg80211 reads `regulatory.db` once at boot and never retries, so without it Wi-Fi stayed on the restrictive world regulatory domain. Remove the patch when upstream fixes the lookup and dependency.
-
-`niri/gtk4-layer-shell-gir.bst` builds only the `Gtk4LayerShell-1.0` and `Gtk4SessionLock-1.0` GIR files and typelibs alongside Dakota's unpatched `gtk4-layer-shell` library, so Ghostty stays cache-compatible with Bluefin's artifact cache. The shell's runtime, GTKX, generates its bindings from `/usr/share/gir-1.0/Gtk4LayerShell-1.0.gir`. Remove this element when upstream enables introspection.
-
-The niri session's elements live under `elements/niri/` (including the private Node.js runtime and build-time pnpm). They are tracked daily by the `buildstream-sources` job in `update-dependencies.yml`. To refresh them manually after changing a `track` value, run `./scripts/bst source track <element>`; the crate and package lists of niri, `hydatos-shell`, greetd and `wl-clip-persist` come from their lockfiles.
 
 ## Boot and installation
 
