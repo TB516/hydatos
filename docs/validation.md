@@ -6,7 +6,6 @@ Changes are checked with a local build and, when they affect the running system,
 
 - The image builds, passes `bootc container lint`, installs with bootc's composefs backend, Btrfs and systemd-boot, and boots through UEFI with no failed services.
 - `systemd-homed` first-boot account creation prompts on the console when no regular user exists, adds the first user to `wheel`, `libvirt` and `dialout`, and automatically skips on subsequent boots.
-- Password login through `hydatos-shell greeter`/`greetd` shows pre-unlock `systemd-homed` avatars, rejects wrong passwords, unlocks the `systemd-homed` LUKS Btrfs home area, remembers the chosen session under `/var/lib/greeter`, copies `/etc/skel/.config/niri/config.kdl`, starts `niri`, `hydatos-shell`, `wl-clip-persist` and `oo7-daemon` with no failed user units, auto-allocates `/etc/subuid` and `/etc/subgid` for rootless Podman, supports `sudo` and passwordless `libvirt`, unlocks a `homectl lock`ed home via `hydatos-shell-pam`, and preserves changes across reboot.
 - Secure Boot enrollment and enforced boot work through Microsoft-trusted shim. Firmware rejects a bootloader launch that bypasses shim, the kernel rejects an unsigned module, and the maintenance service restores stale or missing EFI files. Dakota's checker reports eight passes and two waits for key recognition. See [Secure Boot](secure-boot.md).
 - NetworkManager and resolved provide networking. Rootless Podman, `podman compose` and Distrobox work alongside firewalld.
 - Libvirt's default network starts with dnsmasq, and a KVM guest boots through libvirt. Tailscale starts and waits for enrollment.
@@ -20,7 +19,8 @@ Changes are checked with a local build and, when they affect the running system,
 
 The OS runs as a daily desktop on an AMD Ryzen 9000 system with a Radeon RX 7800 XT.
 
-- An installer ISO release installed the current niri, ReGreet, `hydatos-shell`, and `systemd-homed` image on hardware (live autologin, first-boot `systemd-homed` account setup, and ReGreet login to the Hydatos shell with no failed services). It tracks the published registry image for updates.
+- An installer ISO release installed the earlier niri-based image on hardware (live autologin, first-boot `systemd-homed` account setup, and login with no failed services). It tracks the published registry image for updates.
+- A local build of the GNOME image, switched to with `bootc switch`, logs in through GDM with the existing `systemd-homed` account into a Wayland GNOME session, with `oo7-daemon` providing the Secret Service, the default extensions enabled and no failed system or user units.
 - It boots through the enrolled shim chain with Secure Boot enforced and integrity lockdown. TPM 2.0 is present, and the AMD IOMMU runs in translated mode.
 - Updates fetched from the published registry image stage and boot with Secure Boot still enabled.
 - Accelerated graphics work on the amdgpu driver, and audio plays through HDMI and a USB headset.
@@ -32,8 +32,9 @@ The OS runs as a daily desktop on an AMD Ryzen 9000 system with a Radeon RX 7800
 
 ## Remaining checks
 
+- In a fresh VM install of the GNOME image: GDM password login with `systemd-homed` (wrong-password rejection, home unlock, lock-screen unlock of a `homectl lock`ed home), subid allocation for rootless Podman, `sudo`, passwordless `libvirt` and persistence across reboot.
 - Roll back to the previous deployment with Secure Boot enabled, through `bootc rollback` or the boot menu.
-- Install through a current installer ISO, including offline installation and the live installer under Secure Boot. See [installer releases](installer.md).
+- Install through a current installer ISO, including GDM autologin in the live session, offline installation and the live installer under Secure Boot. See [installer releases](installer.md).
 - Apply a firmware capsule update through fwupd. EFI refresh and the fwupd shim path have been checked.
 - Test EAC's host service with an actual protected game once Linux v2 support is available. Hardware and VM checks cannot establish Epic's acceptance. See [Secure Boot](secure-boot.md#eac-requirements-and-review-gates).
 - Test Tailscale enrollment, a full libvirt guest installation, browser credential storage and application data across an OS update.

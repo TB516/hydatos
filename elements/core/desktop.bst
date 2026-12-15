@@ -4,16 +4,9 @@ description: Desktop and host services
 depends:
 - core/apps.bst
 - dakota.bst:gnome-build-meta.bst:core/meta-gnome-core-os-services.bst
-- niri/session.bst
-- dakota.bst:gnome-build-meta.bst:core/gvfs-daemon.bst
-- dakota.bst:gnome-build-meta.bst:core/orca.bst
-- dakota.bst:gnome-build-meta.bst:sdk/adwaita-icon-theme.bst
-- dakota.bst:gnome-build-meta.bst:sdk/adwaita-fonts.bst
-- dakota.bst:gnome-build-meta.bst:sdk/glib-networking.bst
-- dakota.bst:gnome-build-meta.bst:sdk/gsettings-desktop-schemas.bst
-- dakota.bst:gnome-build-meta.bst:sdk/libnotify.bst
-- dakota.bst:gnome-build-meta.bst:sdk/libgee.bst
-- dakota.bst:freedesktop-sdk.bst:platform.bst
+- core/session.bst
+- dakota.bst:gnome-build-meta.bst:core-deps/xdg-desktop-portal-gnome.bst
+- dakota.bst:gnome-build-meta.bst:sdk-platform.bst
 - dakota.bst:gnome-build-meta.bst:core/systemd-presets.bst
 - dakota.bst:gnome-build-meta.bst:gnomeos-deps/preset-all.bst
 - dakota.bst:gnome-build-meta.bst:core-deps/xdg-desktop-portal-gtk.bst
@@ -109,8 +102,6 @@ public:
         /usr/share/glib-2.0/schemas/org.gtk.Demo.gschema.xml \
         /usr/share/glib-2.0/schemas/org.gtk.Demo4.gschema.xml \
         /usr/share/glib-2.0/schemas/org.gtk.exampleapp.gschema.xml
-    # oo7-daemon installs a GNOME session wants link; niri starts it via niri.service.wants.
-    - rm -rf /usr/lib/systemd/user/gnome-session.target.wants
     # dbus ships dbus-daemon as dbus.service, which dbus-broker.service only
     # aliases when enabled in /etc. Make the alias part of /usr instead, so fresh
     # installs and bootc upgrades both start dbus-broker with no /etc change.

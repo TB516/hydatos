@@ -2,7 +2,7 @@
   "fallback_flatpaks": [],
   "images": [
     {
-      "desc": "niri desktop with bootc updates",
+      "desc": "GNOME desktop with bootc updates",
       "bootloader": "systemd",
       "filesystem": "btrfs",
       "composefs": true,

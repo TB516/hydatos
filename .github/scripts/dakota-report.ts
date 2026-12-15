@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -34,12 +34,6 @@ function extractDakotaRef(contents: string): string {
   const match = contents.match(/^  ref: ([a-f0-9]{40})$/m);
   if (!match) throw new Error(`Dakota commit ref not found in ${DAKOTA_PATH}`);
   return match[1];
-}
-
-function extractGtkLayerShellSource(contents: string): { tag: string; ref: string } | undefined {
-  const tag = contents.match(/gtk4-layer-shell\/archive\/refs\/tags\/(v[^/\s]+)\.tar\.gz/)?.[1];
-  const ref = contents.match(/^  ref: ([a-f0-9]{64})$/m)?.[1];
-  return tag && ref ? { tag, ref } : undefined;
 }
 
 function extractElementVersion(contents: string): string | undefined {
@@ -144,39 +138,6 @@ async function loadGraphAtCommit(sha: string): Promise<Map<string, string>> {
   }
 }
 
-/** Verify elements/niri/gtk4-layer-shell-gir.bst stays version-matched to Dakota. */
-export async function checkGtk4LayerShellSync({ github, core }: Pick<ScriptInputs, 'github' | 'core'>) {
-  const dakotaRef = extractDakotaRef(readFileSync(DAKOTA_PATH, 'utf8'));
-  const local = extractGtkLayerShellSource(readFileSync('elements/niri/gtk4-layer-shell-gir.bst', 'utf8'));
-
-  if (!local) {
-    throw new Error('Could not parse gtk4-layer-shell version/ref in elements/niri/gtk4-layer-shell-gir.bst');
-  }
-
-  const upstreamFile = await readRepoFile(github, UPSTREAM, 'elements/bluefin/gtk4-layer-shell.bst', dakotaRef);
-  if (!upstreamFile) {
-    core.warning('Could not read elements/bluefin/gtk4-layer-shell.bst from Dakota; skipping version sync check.');
-    return { inSync: true, localTag: local.tag, upstreamTag: local.tag };
-  }
-
-  const upstream = extractGtkLayerShellSource(upstreamFile.content);
-  if (!upstream) {
-    core.warning('Could not parse version in Dakota bluefin/gtk4-layer-shell.bst; skipping version sync check.');
-    return { inSync: true, localTag: local.tag, upstreamTag: local.tag };
-  }
-
-  const inSync = local.tag === upstream.tag && local.ref === upstream.ref;
-  if (!inSync) {
-    core.setFailed(
-      `elements/niri/gtk4-layer-shell-gir.bst (${local.tag}) does not match Dakota's bluefin/gtk4-layer-shell.bst (${upstream.tag}). Sync it before merging.`,
-    );
-  } else {
-    core.info(`gtk4-layer-shell-gir.bst matches Dakota (${local.tag}).`);
-  }
-
-  return { inSync, localTag: local.tag, upstreamTag: upstream.tag };
-}
-
 /** Build the markdown summary for a Dakota pin update given its base and head BuildStream graphs. */
 export async function summarizeDakotaChange({
   github,
@@ -184,14 +145,12 @@ export async function summarizeDakotaChange({
   newSha,
   baseGraph,
   headGraph,
-  localGirRaw,
 }: {
   github: ReturnType<typeof getOctokit>;
   oldSha: string;
   newSha: string;
   baseGraph: Map<string, string>;
   headGraph: Map<string, string>;
-  localGirRaw?: string;
 }): Promise<string> {
   const allElements = new Set([...baseGraph.keys(), ...headGraph.keys()]);
   const changedElements = new Set<string>();
@@ -224,7 +183,7 @@ export async function summarizeDakotaChange({
 
   if (changedElements.size === 0) {
     return [
-      '**No Hydatos elements affected** (only unrelated Dakota changes such as Bluefin extensions, Homebrew, gaming, or CI).',
+      '**No Hydatos elements affected** (only unrelated Dakota changes such as unused Bluefin extensions, Homebrew, gaming, or CI).',
       '',
       `${totalCommits} unrelated commit${totalCommits === 1 ? '' : 's'} omitted · [Full comparison](${compareUrl}).`,
     ].join('\n');
@@ -339,23 +298,6 @@ export async function summarizeDakotaChange({
 
   // 5. Coupled-component callouts.
   const callouts: string[] = [];
-  const localGir = localGirRaw ? extractGtkLayerShellSource(localGirRaw) : undefined;
-  const upstreamGtkFile = await readRepoFile(github, UPSTREAM, 'elements/bluefin/gtk4-layer-shell.bst', newSha);
-  const upstreamGtk = upstreamGtkFile ? extractGtkLayerShellSource(upstreamGtkFile.content) : undefined;
-
-  if (localGir && upstreamGtk) {
-    if (localGir.tag !== upstreamGtk.tag || localGir.ref !== upstreamGtk.ref) {
-      callouts.push(
-        `- **Action needed:** \`gtk4-layer-shell\` moved to \`${upstreamGtk.tag}\` in Dakota while \`elements/niri/gtk4-layer-shell-gir.bst\` is still on \`${localGir.tag}\`.`,
-      );
-    } else {
-      callouts.push(`- \`gtk4-layer-shell-gir.bst\`: in sync (\`${localGir.tag}\`).`);
-    }
-  }
-
-  if (changedElements.has('dakota.bst:gnome-build-meta.bst:core/gnome-disk-utility.bst')) {
-    callouts.push('- **Note:** `gnome-disk-utility` changed — check `elements/core/disks.bst` runtime dependencies if needed.');
-  }
 
   // Reaching this point means BuildStream loaded the patched Dakota junction without error.
   callouts.push('- Local Dakota patches (`patches/dakota/*`) applied cleanly.');
@@ -399,14 +341,12 @@ export default async function report({ github, context, core }: ScriptInputs) {
       comment => comment.user?.login === botLogin && comment.body?.startsWith(MARKER),
     );
 
-    let headSha = pull.head.sha;
-    let syncedNote: string | undefined;
+    const headSha = pull.head.sha;
 
     try {
-      const [baseDakotaFile, headDakotaFile, localGirFile] = await Promise.all([
+      const [baseDakotaFile, headDakotaFile] = await Promise.all([
         readRepoFile(github, repo, DAKOTA_PATH, pull.base.sha),
         readRepoFile(github, repo, DAKOTA_PATH, headSha),
-        readRepoFile(github, repo, 'elements/niri/gtk4-layer-shell-gir.bst', headSha),
       ]);
 
       if (!baseDakotaFile || !headDakotaFile) {
@@ -416,50 +356,6 @@ export default async function report({ github, context, core }: ScriptInputs) {
       const oldSha = extractDakotaRef(baseDakotaFile.content);
       const newSha = extractDakotaRef(headDakotaFile.content);
       if (oldSha === newSha) continue;
-
-      // Sync gtk4-layer-shell-gir.bst directly onto the Dakota PR branch so both land atomically.
-      let localGirRaw = localGirFile?.content;
-      if (localGirFile) {
-        const localGir = extractGtkLayerShellSource(localGirFile.content);
-        const upstreamGtkFile = await readRepoFile(
-          github,
-          UPSTREAM,
-          'elements/bluefin/gtk4-layer-shell.bst',
-          newSha,
-        );
-        const upstreamGtk = upstreamGtkFile
-          ? extractGtkLayerShellSource(upstreamGtkFile.content)
-          : undefined;
-
-        if (
-          localGir
-          && upstreamGtk
-          && (localGir.tag !== upstreamGtk.tag || localGir.ref !== upstreamGtk.ref)
-        ) {
-          const updatedGir = localGirFile.content
-            .replace(
-              `gtk4-layer-shell/archive/refs/tags/${localGir.tag}.tar.gz`,
-              `gtk4-layer-shell/archive/refs/tags/${upstreamGtk.tag}.tar.gz`,
-            )
-            .replace(`  ref: ${localGir.ref}`, `  ref: ${upstreamGtk.ref}`);
-
-          const { data: committed } = await github.rest.repos.createOrUpdateFileContents({
-            ...repo,
-            path: 'elements/niri/gtk4-layer-shell-gir.bst',
-            branch: pull.head.ref,
-            sha: localGirFile.sha,
-            message: `Sync gtk4-layer-shell-gir to ${upstreamGtk.tag}`,
-            content: Buffer.from(updatedGir).toString('base64'),
-          });
-
-          if (committed.commit.sha) {
-            headSha = committed.commit.sha;
-          }
-          localGirRaw = updatedGir;
-          syncedNote = `Synced \`elements/niri/gtk4-layer-shell-gir.bst\` (\`${localGir.tag}\` → \`${upstreamGtk.tag}\`) onto this PR branch to match Dakota.`;
-          core.info(`PR #${pull.number}: synced gtk4-layer-shell-gir.bst to ${upstreamGtk.tag}`);
-        }
-      }
 
       const revision = `For PR revision \`${headSha.slice(0, 12)}\`.`;
 
@@ -476,14 +372,9 @@ export default async function report({ github, context, core }: ScriptInputs) {
         newSha,
         baseGraph,
         headGraph,
-        localGirRaw,
       });
 
-      const sections = [MARKER, '## Dakota update', revision];
-      if (syncedNote) sections.push(`> ${syncedNote}`);
-      sections.push(summary);
-
-      const body = sections.join('\n\n');
+      const body = [MARKER, '## Dakota update', revision, summary].join('\n\n');
       const { data: current } = await github.rest.pulls.get(pullRequest);
 
       if (current.state !== 'open' || current.head.sha !== headSha) continue;
