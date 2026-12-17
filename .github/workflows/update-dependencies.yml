@@ -35,4 +35,3 @@ jobs:
         with:
           token: ${{ steps.bot.outputs.token }}
           renovate-version: 45.16.2
-
