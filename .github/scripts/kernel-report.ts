@@ -7,7 +7,7 @@ type ScriptInputs = {
   core: { warning: typeof warning };
 };
 
-/** Add kernel version and source-input comparisons to Renovate PRs. */
+/** Add kernel version and source-input comparisons to the PR that triggered this run. */
 export default async function report({ github, context, core }: ScriptInputs) {
   const repo = context.repo;
   const kernelPath = 'elements/core/dakota-boot.bst';
@@ -159,65 +159,61 @@ export default async function report({ github, context, core }: ScriptInputs) {
     return digest;
   }
 
-  const pulls = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open' });
+  const pull = context.payload.pull_request;
   // App installation tokens can't read /user, so the workflow passes the bot's login.
   const botLogin = process.env.BOT_LOGIN;
+
+  if (!pull) {
+    throw new Error('This report runs only for pull_request events');
+  }
 
   if (!botLogin) {
     throw new Error('BOT_LOGIN is not set');
   }
 
-  for (const pull of pulls) {
-    if (!pull.head.ref.startsWith('renovate/')) continue;
-    if (pull.head.repo?.full_name !== `${repo.owner}/${repo.repo}`) continue;
+  const pullRequest = { ...repo, pull_number: pull.number };
+  const files = await github.paginate(github.rest.pulls.listFiles, pullRequest);
 
-    const pullRequest = { ...repo, pull_number: pull.number };
-    const files = await github.paginate(github.rest.pulls.listFiles, pullRequest);
+  if (!files.some(file => file.filename === kernelPath)) return;
 
-    if (!files.some(file => file.filename === kernelPath)) continue;
+  const issue = { ...repo, issue_number: pull.number };
+  const comments = await github.paginate(github.rest.issues.listComments, issue);
+  const existing = comments.find(
+    comment => comment.user?.login === botLogin && comment.body?.startsWith(marker),
+  );
+  const revision = `For PR revision \`${pull.head.sha.slice(0, 12)}\`.`;
+  const sections = [
+    marker,
+    '## Kernel update',
+    revision,
+  ];
 
-    const issue = { ...repo, issue_number: pull.number };
-    const comments = await github.paginate(github.rest.issues.listComments, issue);
-    const existing = comments.find(
-      comment => comment.user?.login === botLogin && comment.body?.startsWith(marker),
+  try {
+    const digests = await Promise.all([pull.base.sha, pull.head.sha].map(imageDigest));
+
+    if (digests[0] === digests[1]) return;
+
+    const [before, after] = await Promise.all(digests.map(inventory));
+    sections.push(comparison(before, after));
+  } catch (error) {
+    core.warning(`Kernel report for PR #${pull.number}: ${String(error)}`);
+
+    // Keep a successful report when a refresh fails for the same revision.
+    if (existing?.body?.includes(revision) && existing.body.includes('- Kernel:')) return;
+
+    sections.push(
+      'Kernel inventory unavailable. SBOM publication can lag the image; re-run the PR\'s `reports` job to retry.',
     );
-    const revision = `For PR revision \`${pull.head.sha.slice(0, 12)}\`.`;
-    const sections = [
-      marker,
-      '## Kernel update',
-      revision,
-    ];
-
-    try {
-      const digests = await Promise.all([pull.base.sha, pull.head.sha].map(imageDigest));
-
-      if (digests[0] === digests[1]) continue;
-
-      const [before, after] = await Promise.all(digests.map(inventory));
-      sections.push(comparison(before, after));
-    } catch (error) {
-      core.warning(`Kernel report for PR #${pull.number}: ${String(error)}`);
-
-      // Keep a successful report when a refresh fails for the same revision.
-      if (existing?.body?.includes(revision) && existing.body.includes('- Kernel:')) continue;
-
-      sections.push(
-        'Kernel inventory unavailable; the next Renovate run will retry. SBOM publication can lag the image.',
-      );
-    }
-
-    const body = sections.join('\n\n');
-    const { data: current } = await github.rest.pulls.get(pullRequest);
-
-    if (current.state !== 'open' || current.head.sha !== pull.head.sha) continue;
-
-    if (!existing) {
-      await github.rest.issues.createComment({ ...issue, body });
-      continue;
-    }
-
-    if (existing.body === body) continue;
-
-    await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
   }
+
+  const body = sections.join('\n\n');
+
+  if (!existing) {
+    await github.rest.issues.createComment({ ...issue, body });
+    return;
+  }
+
+  if (existing.body === body) return;
+
+  await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
 }

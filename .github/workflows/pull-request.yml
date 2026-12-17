@@ -5,6 +5,7 @@ on:
     paths:
       - .github/actions/setup-bst/**
       - .github/scripts/**
+      - .github/workflows/installer.yml
       - .github/workflows/pull-request.yml
       - buildstream.conf
       - project.conf
@@ -50,3 +51,59 @@ jobs:
 
       - name: Validate BuildStream graph
         run: ./scripts/bst show --deps all --format '%{name}' oci/image.bst > /dev/null
+
+  # Post impact summaries for dependency updates. Kept out of `check` so a
+  # failed report never blocks merging. Fork PRs get no secrets, so skip them.
+  reports:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create bot token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Report kernel changes
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        timeout-minutes: 10
+        env:
+          BOT_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]
+        with:
+          github-token: ${{ steps.bot.outputs.token }}
+          script: |
+            const { default: report } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/kernel-report.ts`);
+            await report({ github, context, core });
+
+      - name: Report installer changes
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        timeout-minutes: 10
+        env:
+          BOT_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]
+        with:
+          github-token: ${{ steps.bot.outputs.token }}
+          script: |
+            const { default: report } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/installer-report.ts`);
+            await report({ github, context, core });
+
+      - uses: ./.github/actions/setup-bst
+        if: ${{ !cancelled() }}
+
+      - name: Report Dakota changes
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          BOT_LOGIN: ${{ steps.bot.outputs.app-slug }}[bot]
+        with:
+          github-token: ${{ steps.bot.outputs.token }}
+          script: |
+            const { default: report } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/dakota-report.ts`);
+            await report({ github, context, core });
