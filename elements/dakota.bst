@@ -5,7 +5,7 @@ sources:
   url: github:projectbluefin/dakota.git
   # renovate: datasource=custom.dakota-build depName=projectbluefin/dakota
   track: testing
-  ref: 96f2055dbfc6a1081aa35789291348755b2b84ce
+  ref: b37ca35a847bd503289cfcd3a53de49649e14e21
 - kind: patch
   path: patches/dakota/secure-boot-helper.patch
 - kind: patch
