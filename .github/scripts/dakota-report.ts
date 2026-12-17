@@ -17,7 +17,7 @@ type ScriptInputs = {
 const UPSTREAM = { owner: 'projectbluefin', repo: 'dakota' };
 const DAKOTA_PATH = 'elements/dakota.bst';
 const MARKER = '<!-- dakota-report -->';
-const UNAVAILABLE_MESSAGE = 'Dakota impact summary unavailable; the next dependency update run will retry.';
+const UNAVAILABLE_MESSAGE = 'Dakota impact summary unavailable. If the `check` job failed, fix that first; otherwise re-run the PR\'s `reports` job.';
 const MAX_COMMIT_LOOKUPS = 25;
 
 function parseGraphOutput(output: string): Map<string, string> {
@@ -315,102 +315,74 @@ export async function summarizeDakotaChange({
   return body.join('\n');
 }
 
-/** Add Hydatos impact summaries to open Renovate PRs that update elements/dakota.bst. */
+/** Add a Hydatos impact summary to the PR that triggered this run when it updates elements/dakota.bst. */
 export default async function report({ github, context, core }: ScriptInputs) {
   const repo = context.repo;
+  const pull = context.payload.pull_request;
   const botLogin = process.env.BOT_LOGIN;
+
+  if (!pull) {
+    throw new Error('This report runs only for pull_request events');
+  }
 
   if (!botLogin) {
     throw new Error('BOT_LOGIN is not set');
   }
 
-  const pulls = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open' });
+  const pullRequest = { ...repo, pull_number: pull.number };
+  const files = await github.paginate(github.rest.pulls.listFiles, pullRequest);
 
-  for (const pull of pulls) {
-    if (!pull.head.ref.startsWith('renovate/')) continue;
-    if (pull.head.repo?.full_name !== `${repo.owner}/${repo.repo}`) continue;
+  if (!files.some(file => file.filename === DAKOTA_PATH)) return;
 
-    const pullRequest = { ...repo, pull_number: pull.number };
-    const files = await github.paginate(github.rest.pulls.listFiles, pullRequest);
+  const issue = { ...repo, issue_number: pull.number };
+  const comments = await github.paginate(github.rest.issues.listComments, issue);
+  const existing = comments.find(
+    comment => comment.user?.login === botLogin && comment.body?.startsWith(MARKER),
+  );
+  const headSha: string = pull.head.sha;
+  const revision = `For PR revision \`${headSha.slice(0, 12)}\`.`;
+  let summary: string;
 
-    if (!files.some(file => file.filename === DAKOTA_PATH)) continue;
+  try {
+    const [baseDakotaFile, headDakotaFile] = await Promise.all([
+      readRepoFile(github, repo, DAKOTA_PATH, pull.base.sha),
+      readRepoFile(github, repo, DAKOTA_PATH, headSha),
+    ]);
 
-    const issue = { ...repo, issue_number: pull.number };
-    const comments = await github.paginate(github.rest.issues.listComments, issue);
-    const existing = comments.find(
-      comment => comment.user?.login === botLogin && comment.body?.startsWith(MARKER),
-    );
-
-    const headSha = pull.head.sha;
-
-    try {
-      const [baseDakotaFile, headDakotaFile] = await Promise.all([
-        readRepoFile(github, repo, DAKOTA_PATH, pull.base.sha),
-        readRepoFile(github, repo, DAKOTA_PATH, headSha),
-      ]);
-
-      if (!baseDakotaFile || !headDakotaFile) {
-        throw new Error('Could not read elements/dakota.bst from base or head');
-      }
-
-      const oldSha = extractDakotaRef(baseDakotaFile.content);
-      const newSha = extractDakotaRef(headDakotaFile.content);
-      if (oldSha === newSha) continue;
-
-      const revision = `For PR revision \`${headSha.slice(0, 12)}\`.`;
-
-      // Skip expensive BuildStream graph resolution if this PR revision already has a full report.
-      if (existing?.body?.includes(revision) && !existing.body.includes(UNAVAILABLE_MESSAGE)) {
-        continue;
-      }
-
-      const baseGraph = await loadGraphAtCommit(pull.base.sha);
-      const headGraph = await loadGraphAtCommit(headSha);
-      const summary = await summarizeDakotaChange({
-        github,
-        oldSha,
-        newSha,
-        baseGraph,
-        headGraph,
-      });
-
-      const body = [MARKER, '## Dakota update', revision, summary].join('\n\n');
-      const { data: current } = await github.rest.pulls.get(pullRequest);
-
-      if (current.state !== 'open' || current.head.sha !== headSha) continue;
-
-      if (!existing) {
-        await github.rest.issues.createComment({ ...issue, body });
-        continue;
-      }
-
-      if (existing.body === body) continue;
-
-      await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
-    } catch (error) {
-      core.warning(`Dakota report for PR #${pull.number}: ${String(error)}`);
-      const revision = `For PR revision \`${headSha.slice(0, 12)}\`.`;
-
-      if (existing?.body?.includes(revision)) continue;
-
-      const body = [
-        MARKER,
-        '## Dakota update',
-        revision,
-        UNAVAILABLE_MESSAGE,
-      ].join('\n\n');
-      const { data: current } = await github.rest.pulls.get(pullRequest);
-
-      if (current.state !== 'open' || current.head.sha !== headSha) continue;
-
-      if (!existing) {
-        await github.rest.issues.createComment({ ...issue, body });
-        continue;
-      }
-
-      if (existing.body === body) continue;
-
-      await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
+    if (!baseDakotaFile || !headDakotaFile) {
+      throw new Error('Could not read elements/dakota.bst from base or head');
     }
+
+    const oldSha = extractDakotaRef(baseDakotaFile.content);
+    const newSha = extractDakotaRef(headDakotaFile.content);
+    if (oldSha === newSha) return;
+
+    const baseGraph = await loadGraphAtCommit(pull.base.sha);
+    const headGraph = await loadGraphAtCommit(headSha);
+    summary = await summarizeDakotaChange({
+      github,
+      oldSha,
+      newSha,
+      baseGraph,
+      headGraph,
+    });
+  } catch (error) {
+    core.warning(`Dakota report for PR #${pull.number}: ${String(error)}`);
+
+    // Keep a successful report when a re-run fails for the same revision.
+    if (existing?.body?.includes(revision)) return;
+
+    summary = UNAVAILABLE_MESSAGE;
   }
+
+  const body = [MARKER, '## Dakota update', revision, summary].join('\n\n');
+
+  if (!existing) {
+    await github.rest.issues.createComment({ ...issue, body });
+    return;
+  }
+
+  if (existing.body === body) return;
+
+  await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
 }

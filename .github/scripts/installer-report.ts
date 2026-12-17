@@ -34,10 +34,15 @@ function trimReleaseNotes(body: string, maxLines = 25): string {
   return [...lines.slice(0, maxLines), '', '*(truncated — see full release notes)*'].join('\n');
 }
 
-/** Add Hydatos-relevant installer and bootc-installer summaries to Renovate PRs. */
+/** Add Hydatos-relevant installer and bootc-installer summaries to the PR that triggered this run. */
 export default async function report({ github, context, core }: ScriptInputs) {
   const repo = context.repo;
+  const pull = context.payload.pull_request;
   const botLogin = process.env.BOT_LOGIN;
+
+  if (!pull) {
+    throw new Error('This report runs only for pull_request events');
+  }
 
   if (!botLogin) {
     throw new Error('BOT_LOGIN is not set');
@@ -172,51 +177,41 @@ export default async function report({ github, context, core }: ScriptInputs) {
     return lines.join('\n');
   }
 
-  const pulls = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open' });
+  const pullRequest = { ...repo, pull_number: pull.number };
+  const files = await github.paginate(github.rest.pulls.listFiles, pullRequest);
 
-  for (const pull of pulls) {
-    if (!pull.head.ref.startsWith('renovate/')) continue;
-    if (pull.head.repo?.full_name !== `${repo.owner}/${repo.repo}`) continue;
+  if (!files.some(file => file.filename === INSTALLER_WORKFLOW)) return;
 
-    const pullRequest = { ...repo, pull_number: pull.number };
-    const files = await github.paginate(github.rest.pulls.listFiles, pullRequest);
+  const issue = { ...repo, issue_number: pull.number };
+  const comments = await github.paginate(github.rest.issues.listComments, issue);
+  const existing = comments.find(
+    comment => comment.user?.login === botLogin && comment.body?.startsWith(MARKER),
+  );
+  const revision = `For PR revision \`${pull.head.sha.slice(0, 12)}\`.`;
+  const sections = [MARKER, '## Installer update', revision];
 
-    if (!files.some(file => file.filename === INSTALLER_WORKFLOW)) continue;
+  try {
+    const [oldSha, newSha] = await Promise.all([pull.base.sha, pull.head.sha].map(installerPin));
 
-    const issue = { ...repo, issue_number: pull.number };
-    const comments = await github.paginate(github.rest.issues.listComments, issue);
-    const existing = comments.find(
-      comment => comment.user?.login === botLogin && comment.body?.startsWith(MARKER),
-    );
-    const revision = `For PR revision \`${pull.head.sha.slice(0, 12)}\`.`;
-    const sections = [MARKER, '## Installer update', revision];
+    if (oldSha === newSha) return;
 
-    try {
-      const [oldSha, newSha] = await Promise.all([pull.base.sha, pull.head.sha].map(installerPin));
+    sections.push(await summarize(oldSha, newSha));
+  } catch (error) {
+    core.warning(`Installer report for PR #${pull.number}: ${String(error)}`);
 
-      if (oldSha === newSha) continue;
+    if (existing?.body?.includes(revision)) return;
 
-      sections.push(await summarize(oldSha, newSha));
-    } catch (error) {
-      core.warning(`Installer report for PR #${pull.number}: ${String(error)}`);
-
-      if (existing?.body?.includes(revision)) continue;
-
-      sections.push('Installer change summary unavailable; the next dependency update run will retry.');
-    }
-
-    const body = sections.join('\n\n');
-    const { data: current } = await github.rest.pulls.get(pullRequest);
-
-    if (current.state !== 'open' || current.head.sha !== pull.head.sha) continue;
-
-    if (!existing) {
-      await github.rest.issues.createComment({ ...issue, body });
-      continue;
-    }
-
-    if (existing.body === body) continue;
-
-    await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
+    sections.push('Installer change summary unavailable; re-run the PR\'s `reports` job to retry.');
   }
+
+  const body = sections.join('\n\n');
+
+  if (!existing) {
+    await github.rest.issues.createComment({ ...issue, body });
+    return;
+  }
+
+  if (existing.body === body) return;
+
+  await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
 }
