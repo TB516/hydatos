@@ -1,6 +1,6 @@
 # Dependency updates and publishing
 
-`update-dependencies.yml` runs Renovate daily or manually; it tracks Dakota, container tools, BuildStream plugins, `dakota-iso` and GitHub Actions. `build.yml` runs on pushes to `main` (including merged PRs) or manual dispatch on `main`; it builds the OS, runs `bootc container lint`, and publishes `latest`, `sha-<commit>` and `YYYYMMDD.N` version tags. `installer.yml` runs only when manually dispatched and publishes an installer prerelease. `pull-request.yml` runs read-only checks on PRs (script syntax, `renovate.json` and BuildStream graph resolution) in its `check` job, and posts dependency impact reports in a separate `reports` job; it does not build the OS.
+`update-dependencies.yml` runs Renovate daily or manually; it tracks Dakota, container tools, BuildStream plugins, `bootc-update-indicator`, `dakota-iso` and GitHub Actions. `build.yml` runs on pushes to `main` (including merged PRs) or manual dispatch on `main`; it builds the OS, runs `bootc container lint`, and publishes `latest`, `sha-<commit>` and `YYYYMMDD.N` version tags. `installer.yml` runs only when manually dispatched and publishes an installer prerelease. `pull-request.yml` runs read-only checks on PRs (script syntax, `renovate.json` and BuildStream graph resolution) in its `check` job, and posts dependency impact reports in a separate `reports` job; it does not build the OS.
 
 The version uses the UTC date when the build starts. `N` is one more than the largest matching version tag already published to GHCR, so the first published image on September 21, 2026 is `20260921.1`. Failed and cancelled builds do not reserve a number. A rerun only advances the counter if its previous attempt published the version tag. CI writes this version into the image before BuildStream starts. It appears in `os-release`, the OCI metadata and the boot image selector as the OS name and version, for example `Hydatos 20260921.1`.
 
@@ -55,6 +55,16 @@ Docker Compose updates through its official binary image. Its BuildStream source
 ```
 
 Keep the `v` prefix of the release tag. Renovate updates the tag and digest together and preserves the architecture of the existing Linux amd64 manifest pin. BuildStream's Docker source expects a platform manifest rather than a multi-platform index.
+
+GitHub Release `.zip` assets (such as `elements/core/bootc-update-indicator.bst`) use Renovate's `github-release-attachments` datasource:
+
+```yaml
+  # renovate: datasource=github-release-attachments depName=<owner>/<repo>
+  url: github:<owner>/<repo>/releases/download/<tag>/<asset>.zip
+  ref: <sha256>
+```
+
+Renovate tracks semver release tags and hashes the matching asset in the new release to update the tag in `url` and the bare 64-character SHA-256 `ref` together.
 
 The shared BuildStream plugin junctions have their own release tags and commit pins, managed directly by Renovate. The Docker source carries a small compatibility patch shared with other OCI imports, covering HTTP content types, Zstd layers and `sha256:` refs. Review that patch when updating the plugin release.
 
