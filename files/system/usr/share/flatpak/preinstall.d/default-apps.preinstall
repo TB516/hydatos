@@ -21,3 +21,6 @@ Branch=stable
 
 [Flatpak Preinstall org.gnome.Firmware]
 Branch=stable
+
+[Flatpak Preinstall org.gnome.Calculator]
+Branch=stable
