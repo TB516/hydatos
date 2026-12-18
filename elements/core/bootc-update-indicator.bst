@@ -1,5 +1,5 @@
 kind: manual
-description: GNOME Shell extension showing pending bootc OS updates
+description: GNOME Shell extension indicating staged bootc OS updates
 
 sources:
 - kind: zip
@@ -13,28 +13,36 @@ build-depends:
 - dakota.bst:freedesktop-sdk.bst:components/jq.bst
 
 depends:
-- dakota.bst:gnome-build-meta.bst:sdk/glib.bst
-
-runtime-depends:
 - dakota.bst:gnome-build-meta.bst:core/gnome-shell.bst
 
+runtime-depends:
+- dakota.bst:gnome-build-meta.bst:sdk/glib.bst
+
 variables:
+  uuid: bootc-update-indicator@tb516.github.io
   strip-binaries: ""
 
 config:
   install-commands:
   - |
-    # Fail the package build rather than relying on disabled Shell validation.
-    jq -e '.uuid == "bootc-update-indicator@tb516.github.io" and (."shell-version" | index("51") != null)' metadata.json > /dev/null
-    _uuid="$(jq -r .uuid metadata.json)"
-    _dest="%{install-root}%{datadir}/gnome-shell/extensions/${_uuid}"
-    install -d "${_dest}"
+    # Check against the GNOME Shell major version we are building for.
+    shell_version="$(gnome-shell --version)"
+    shell_major="${shell_version#GNOME Shell }"
+    shell_major="${shell_major%%.*}"
+    [[ "$shell_major" =~ ^[0-9]+$ ]]
+    jq -e --arg uuid "%{uuid}" --arg major "$shell_major" \
+      '.uuid == $uuid and (."shell-version" | index($major) != null)' \
+      metadata.json > /dev/null
 
-    cp -R ./* "${_dest}/"
+    dest="%{install-root}%{datadir}/gnome-shell/extensions/%{uuid}"
+    install -d "$dest" "%{install-root}%{datadir}/glib-2.0/schemas"
+    cp -R ./* "$dest/"
 
-    glib-compile-schemas --strict "${_dest}/schemas"
-
-    install -Dm644 schemas/org.gnome.shell.extensions.bootc-update-indicator.gschema.xml \
-      "%{install-root}%{datadir}/glib-2.0/schemas/org.gnome.shell.extensions.bootc-update-indicator.gschema.xml"
+    # Install the schema into the system dir only so glib's integration hook
+    # compiles it and gschema overrides apply (GNOME Shell falls back here
+    # when the extension directory has no schemas/ subfolder).
+    mv "$dest/schemas/org.gnome.shell.extensions.bootc-update-indicator.gschema.xml" \
+      "%{install-root}%{datadir}/glib-2.0/schemas/"
+    rmdir "$dest/schemas"
   - |
     %{install-extra}
