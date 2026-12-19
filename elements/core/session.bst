@@ -32,7 +32,6 @@ depends:
 - dakota.bst:bluefin/shell-extensions/app-indicators.bst
 - dakota.bst:bluefin/shell-extensions/custom-command-menu.bst
 - dakota.bst:bluefin/shell-extensions/bazaar-companion.bst
-- dakota.bst:bluefin/shell-extensions/fuzzy-application-search.bst
 - dakota.bst:bluefin/shell-extensions/gradia-capture.bst
 
 - core/bootc-update-indicator.bst
