@@ -12,7 +12,7 @@ picture-uri='file:///usr/share/backgrounds/hydatos/contours.png'
 [org.gnome.shell]
 disable-extension-version-validation=true
 favorite-apps=['com.mitchellh.ghostty.desktop', 'org.gnome.Nautilus.desktop', 'io.github.kolunmi.Bazaar.desktop']
-enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'appindicatorsupport@rgcjonas.gmail.com', 'custom-command-list@storageb.github.com', 'bazaar-integration@kolunmi.github.io', 'fuzzy-application-search@mkhl.codeberg.page', 'gradia-integration@alexandervanhee.github.io', 'bootc-update-indicator@tb516.github.io']
+enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'appindicatorsupport@rgcjonas.gmail.com', 'custom-command-list@storageb.github.com', 'bazaar-integration@kolunmi.github.io', 'gradia-integration@alexandervanhee.github.io', 'bootc-update-indicator@tb516.github.io']
 
 [org.gnome.desktop.wm.preferences]
 button-layout='appmenu:minimize,maximize,close'
