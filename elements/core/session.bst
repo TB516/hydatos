@@ -34,5 +34,4 @@ depends:
 - dakota.bst:bluefin/shell-extensions/bazaar-companion.bst
 - dakota.bst:bluefin/shell-extensions/gradia-capture.bst
 
-- core/bootc-update-indicator.bst
 - core/wallpapers.bst

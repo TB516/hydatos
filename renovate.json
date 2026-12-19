@@ -40,15 +40,6 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^elements/.*\\.bst$/"],
-      "matchStrings": [
-        "# renovate: datasource=github-release-attachments depName=(?<depName>\\S+)\\n  url: github:\\S+/releases/download/(?<currentValue>[^/]+)/[^\\n]+\\n  ref: (?<currentDigest>[a-f0-9]{64})"
-      ],
-      "datasourceTemplate": "github-release-attachments",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
       "managerFilePatterns": ["/^elements/dakota\\.bst$/"],
       "matchStrings": ["# renovate: datasource=custom\\.dakota-build depName=(?<depName>\\S+)\\n  track: (?<currentValue>[^\\n]+)\\n  ref: (?<currentDigest>[a-f0-9]{40})"],
       "datasourceTemplate": "custom.dakota-build",
