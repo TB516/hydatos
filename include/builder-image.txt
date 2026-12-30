@@ -1,1 +1,1 @@
-registry.gitlab.com/freedesktop-sdk/infrastructure/freedesktop-sdk-docker-images/bst2:latest@sha256:daab3c7e7e1b88283d22b41096c1d8b463eda6d5e703fde6a0ae11c093b71851
+registry.gitlab.com/freedesktop-sdk/infrastructure/freedesktop-sdk-docker-images/bst2:latest@sha256:b61be689587177377c13a129a68c985e8b19be629ca98a0dc94d61172a22d8a2
